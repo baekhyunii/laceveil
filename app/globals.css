@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+:root {
+  /* ── Cottagecore Palette ─────────────────────────────────────────── */
+  --background: #f5efe6;
+  --foreground: #2e2620;
+
+  --cream: #f5efe6;
+  --cream-dark: #ece4d8;
+  --dusty-rose: #c9a0a0;
+  --dusty-rose-light: #dfc4c4;
+  --dusty-rose-dark: #a87878;
+  --sage: #a3b5a0;
+  --sage-light: #c5d4c3;
+  --sage-dark: #7a9176;
+  --warm-brown: #6b5344;
+  --warm-beige: #e8ddd0;
+  --gold-accent: #c9a86c;
+
+  --muted: #f0e8df;
+  --muted-foreground: #7a6e62;
+  --border: #e0d5c9;
+  --ring: #c9a0a0;
+
+  --nav-bg: rgba(245, 239, 230, 0.85);
+
+  /* ── Section alternates ─────────────────────────────────────────── */
+  --section-warm: #ece4d8;
+  --section-warm-dark: #e2d7c8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-cream: var(--cream);
+  --color-cream-dark: var(--cream-dark);
+  --color-dusty-rose: var(--dusty-rose);
+  --color-dusty-rose-light: var(--dusty-rose-light);
+  --color-dusty-rose-dark: var(--dusty-rose-dark);
+  --color-sage: var(--sage);
+  --color-sage-light: var(--sage-light);
+  --color-sage-dark: var(--sage-dark);
+  --color-warm-brown: var(--warm-brown);
+  --color-warm-beige: var(--warm-beige);
+  --color-gold-accent: var(--gold-accent);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-nav-bg: var(--nav-bg);
+  --color-section-warm: var(--section-warm);
+  --color-section-warm-dark: var(--section-warm-dark);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-playfair);
+}
+
+.dark {
+  --background: #1e1916;
+  --foreground: #ede5db;
+
+  --cream: #1e1916;
+  --cream-dark: #2a2320;
+  --dusty-rose: #c9a0a0;
+  --dusty-rose-light: #a87878;
+  --dusty-rose-dark: #dfc4c4;
+  --sage: #a3b5a0;
+  --sage-light: #7a9176;
+  --sage-dark: #c5d4c3;
+  --warm-brown: #c9b8a8;
+  --warm-beige: #3a3230;
+  --gold-accent: #c9a86c;
+
+  --muted: #2a2320;
+  --muted-foreground: #a89e92;
+  --border: #3d3229;
+  --ring: #c9a0a0;
+
+  --nav-bg: rgba(30, 25, 22, 0.85);
+
+  --section-warm: #2a2320;
+  --section-warm-dark: #332b27;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ── Arch shape utility ──────────────────────────────────────────── */
+.arch {
+  border-radius: 50% 50% 0 0;
+  overflow: hidden;
+}
+
+/* ── Overline label ──────────────────────────────────────────────── */
+.overline {
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ── Pill button ─────────────────────────────────────────────────── */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 9999px;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-pill--dark {
+  background: var(--foreground);
+  color: var(--background);
+}
+.btn-pill--dark:hover {
+  opacity: 0.88;
+}
+
+.btn-pill--outline {
+  background: transparent;
+  color: var(--foreground);
+  border: 1.5px solid var(--foreground);
+}
+.btn-pill--outline:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.btn-pill--rose {
+  background: var(--dusty-rose);
+  color: #fff;
+}
+.btn-pill--rose:hover {
+  background: var(--dusty-rose-dark);
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--cream-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--dusty-rose-light);
+  border-radius: 3px;
+}
+
+/* ── Selection ───────────────────────────────────────────────────── */
+::selection {
+  background: var(--dusty-rose-light);
+  color: var(--foreground);
+}
+
+/* ── Hide scrollbar utility ──────────────────────────────────────── */
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}

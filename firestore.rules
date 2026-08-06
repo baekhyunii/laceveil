@@ -1,0 +1,135 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper Functions ──────────────────────────────────────────────
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && (request.auth.token.admin == true
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.admin == true);
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ── Products ──────────────────────────────────────────────────────
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ── Categories ────────────────────────────────────────────────────
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ── Delivery Prices ────────────────────────────────────────────
+
+    match /deliveryPrices/{wilayaId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ── Coupons ───────────────────────────────────────────────────────
+
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ── Reviews ───────────────────────────────────────────────────────
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if isAdmin()
+                            || (isOwner(resource.data.userId)
+                                && request.resource.data.diff(resource.data)
+                                   .affectedKeys().hasOnly(['rating', 'title', 'body']));
+    }
+
+    // ── Users ─────────────────────────────────────────────────────────
+
+    match /users/{userId} {
+      allow read: if isAdmin() || isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isAdmin() || isOwner(userId);
+      allow delete: if isAdmin();
+    }
+
+    // ── Carts ─────────────────────────────────────────────────────────
+
+    match /carts/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ── Orders ────────────────────────────────────────────────────────
+
+    match /orders/{orderId} {
+      allow get: if true;
+      allow list: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if true;
+      allow update: if isAdmin();
+    }
+
+    // ── Custom Order Requests ─────────────────────────────────────────
+
+    match /customOrderRequests/{requestId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() || isOwner(resource.data.userId);
+    }
+
+    // ── Notifications ─────────────────────────────────────────────────
+
+    match /notifications/{notificationId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if isAdmin();
+      allow update: if isAdmin()
+                    || (isOwner(resource.data.userId)
+                        && request.resource.data.read == true
+                        && resource.data.read == false);
+      allow delete: if isAdmin();
+    }
+
+    // ── Sur Commande Orders ───────────────────────────────────────────
+
+    match /surCommandeOrders/{orderId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if isAuthenticated();
+      allow update: if isAdmin();
+    }
+
+    // ── Newsletter ────────────────────────────────────────────────────
+
+    match /newsletter/{subscriberId} {
+      allow read, delete: if isAdmin();
+      allow create: if true;
+    }
+
+    // ── Testimonials ──────────────────────────────────────────────────
+
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if isAdmin();
+    }
+
+    // ── Settings ─────────────────────────────────────────────────────
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
