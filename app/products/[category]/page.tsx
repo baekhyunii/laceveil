@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, Suspense } from "react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
 import {
   collection,
@@ -18,7 +18,7 @@ import type { Category } from "@/types";
 
 const PAGE_SIZE = 12;
 
-export default function CategoryPage() {
+function CategoryPageContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const params = useParams();
@@ -300,5 +300,17 @@ export default function CategoryPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CategoryPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      </div>
+    }>
+      <CategoryPageContent />
+    </Suspense>
   );
 }

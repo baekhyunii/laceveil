@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { collection, getDocs, query, where, orderBy } from "firebase/firestore";
 import { getDb } from "@/lib/firebase/client";
@@ -51,7 +51,7 @@ function filtersToSearchParams(filters: ProductFilters, sort: SortOption): URLSe
   return sp;
 }
 
-export default function ProductsPage() {
+function ProductsPageContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -238,5 +238,17 @@ export default function ProductsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      </div>
+    }>
+      <ProductsPageContent />
+    </Suspense>
   );
 }

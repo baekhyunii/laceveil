@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,7 +16,7 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 
-export default function LoginPage() {
+function LoginPageContent() {
   const { signIn, signInWithGoogle, resetPassword } = useAuth();
   const { t } = useTranslation();
   const router = useRouter();
@@ -175,5 +175,17 @@ export default function LoginPage() {
         </CardFooter>
       </Card>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      </div>
+    }>
+      <LoginPageContent />
+    </Suspense>
   );
 }

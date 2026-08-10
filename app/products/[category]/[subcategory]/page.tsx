@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Suspense } from "react";
 import { useSearchParams, useParams } from "next/navigation";
 import { collection, getDocs, query, where, orderBy } from "firebase/firestore";
 import { getDb } from "@/lib/firebase/client";
@@ -12,7 +12,7 @@ import type { Category } from "@/types";
 
 const PAGE_SIZE = 12;
 
-export default function SubcategoryPage() {
+function SubcategoryPageContent() {
   const { t } = useTranslation();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -221,5 +221,17 @@ export default function SubcategoryPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SubcategoryPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      </div>
+    }>
+      <SubcategoryPageContent />
+    </Suspense>
   );
 }
