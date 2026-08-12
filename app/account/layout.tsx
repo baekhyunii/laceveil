@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/contexts/I18nContext";
 import AccountSidebar from "@/components/account/AccountSidebar";
@@ -14,9 +15,18 @@ export default function AccountLayout({
 }) {
   const { loading, currentUser } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
   const { t } = useTranslation();
 
-  if (loading) {
+  const isPublic = HIDE_SIDEBAR.some((p) => pathname.startsWith(p));
+
+  useEffect(() => {
+    if (!loading && !currentUser && !isPublic) {
+      router.replace(`/account/login?redirect=${encodeURIComponent(pathname)}`);
+    }
+  }, [loading, currentUser, isPublic, pathname, router]);
+
+  if (loading || (!currentUser && !isPublic)) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
@@ -24,9 +34,7 @@ export default function AccountLayout({
     );
   }
 
-  const showSidebar = currentUser && !HIDE_SIDEBAR.some((p) => pathname.startsWith(p));
-
-  if (!showSidebar) {
+  if (!currentUser || isPublic) {
     return <>{children}</>;
   }
 

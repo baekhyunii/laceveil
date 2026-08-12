@@ -13,6 +13,11 @@ export interface ProductSpecification {
   value: string;
 }
 
+export interface ProductColor {
+  name: string;
+  hex: string;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -27,6 +32,7 @@ export interface Product {
   subcategoryId: string;
   images: string[];
   specifications: ProductSpecification[];
+  colors: ProductColor[];
   price: number;
   depositPercentage: number;
   currency: Currency;

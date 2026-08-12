@@ -212,6 +212,7 @@ export const ar = {
       reviews: "تقييمات",
       review: "تقييم",
       withA: "بـ",
+      color: "اللون",
     },
     categories: {
       title: "تصفح حسب القسم",

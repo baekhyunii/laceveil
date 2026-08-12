@@ -18,6 +18,7 @@ import {
   ImageUpload,
   SpecificationsEditor,
   AvailabilityTypeEditor,
+  ColorEditor,
 } from "@/components/admin";
 import {
   Plus,
@@ -34,6 +35,7 @@ import type {
   Category,
   AvailabilityType,
   ProductSpecification,
+  ProductColor,
 } from "@/types";
 
 /* ── Empty product form ───────────────────────────────────────────── */
@@ -49,6 +51,7 @@ interface ProductForm {
   subcategoryName: string;
   images: string[];
   specifications: ProductSpecification[];
+  colors: ProductColor[];
   price: number;
   depositPercentage: number;
   availabilityType: AvailabilityType;
@@ -79,6 +82,7 @@ const EMPTY_FORM: ProductForm = {
   subcategoryName: "",
   images: [],
   specifications: [],
+  colors: [],
   price: 0,
   depositPercentage: 50,
   availabilityType: "in_stock",
@@ -110,6 +114,7 @@ function productToForm(p: Product): ProductForm {
     subcategoryName: p.subcategory ?? "",
     images: p.images ?? [],
     specifications: p.specifications ?? [],
+    colors: p.colors ?? [],
     price: p.price ?? 0,
     depositPercentage: p.depositPercentage ?? 50,
     availabilityType: p.availabilityType ?? "in_stock",
@@ -146,6 +151,7 @@ function formToFirestore(f: ProductForm) {
     subcategory: f.subcategoryName,
     images: f.images,
     specifications: f.specifications,
+    colors: f.colors,
     price: f.price,
     depositPercentage: f.depositPercentage,
     availabilityType: f.availabilityType,
@@ -642,6 +648,14 @@ export default function AdminProductsPage() {
                   <SpecificationsEditor
                     value={form.specifications}
                     onChange={(specs) => updateField("specifications", specs)}
+                  />
+                </Section>
+
+                {/* Colors */}
+                <Section title="Colors">
+                  <ColorEditor
+                    value={form.colors}
+                    onChange={(colors) => updateField("colors", colors)}
                   />
                 </Section>
 

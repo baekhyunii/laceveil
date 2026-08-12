@@ -212,6 +212,7 @@ export const fr = {
       reviews: "avis",
       review: "avis",
       withA: "avec un",
+      color: "Couleur",
     },
     categories: {
       title: "Parcourir Par Catégorie",

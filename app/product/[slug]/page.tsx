@@ -224,6 +224,8 @@ function MadeToOrderPanel({
   const depositAmount = Math.round((product.price * depositPct) / 100);
   const balanceAmount = product.price - depositAmount;
 
+  const hasColors = (product.colors ?? []).length > 0;
+
   const options = useMemo(() => {
     const grouped: Record<string, string[]> = {};
     for (const spec of product.specifications ?? []) {
@@ -234,6 +236,12 @@ function MadeToOrderPanel({
         key.includes("size") ||
         key.includes("material")
       ) {
+        if (
+          hasColors &&
+          (key.includes("color") || key.includes("colour"))
+        ) {
+          continue;
+        }
         const vals = spec.value
           .split(",")
           .map((v) => v.trim())
@@ -244,10 +252,12 @@ function MadeToOrderPanel({
       }
     }
     return grouped;
-  }, [product.specifications]);
+  }, [product.specifications, hasColors]);
 
   const optionKeys = Object.keys(options);
-  const allSelected = optionKeys.length === 0 || optionKeys.every((k) => selectedOptions[k]);
+  const allSelected =
+    (!hasColors || !!selectedOptions["Color"]) &&
+    optionKeys.every((k) => selectedOptions[k]);
 
   const handleOrder = async () => {
     if (!currentUser || !allSelected) return;
@@ -334,6 +344,38 @@ function MadeToOrderPanel({
           {t("products.madeToOrder")} — {product.productionTimeDays ?? 14} {t("product.daysProduction")}
         </span>
       </div>
+
+      {hasColors && (
+        <div>
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {t("product.color")}
+          </label>
+          <div className="flex flex-wrap gap-3">
+            {product.colors.map((c) => {
+              const active = selectedOptions["Color"] === c.name;
+              return (
+                <button
+                  key={c.name + c.hex}
+                  type="button"
+                  onClick={() => onOptionChange("Color", c.name)}
+                  className={cn(
+                    "flex flex-col items-center gap-1.5 rounded-lg border px-2.5 py-2 transition-colors",
+                    active
+                      ? "border-dusty-rose bg-dusty-rose/10"
+                      : "border-border hover:border-dusty-rose/50"
+                  )}
+                >
+                  <span
+                    className="h-9 w-9 rounded-full border border-foreground/10"
+                    style={{ backgroundColor: c.hex }}
+                  />
+                  <span className="text-xs font-medium">{c.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {optionKeys.length > 0 && (
         <div className="space-y-3">
