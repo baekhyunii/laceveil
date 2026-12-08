@@ -57,6 +57,14 @@
       ]
     },
     {
+      "collectionGroup": "products",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "salesCount", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "surCommandeOrders",
       "queryScope": "COLLECTION",
       "fields": [

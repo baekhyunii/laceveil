@@ -55,24 +55,29 @@ export function useProduct(slug: string | undefined): UseProductResult {
         setProduct(data);
 
         if (data.category) {
-          const relatedSnap = await getDocs(
-            query(
-              collection(db, "products"),
-              where("category", "==", data.category),
-              orderBy("salesCount", "desc"),
-              limit(5)
-            )
-          );
-          if (!cancelled) {
-            setRelated(
-              relatedSnap.docs
-                .map((d) => ({ id: d.id, ...d.data() } as Product))
-                .filter((p) => p.id !== data.id)
-                .slice(0, 4)
+          try {
+            const relatedSnap = await getDocs(
+              query(
+                collection(db, "products"),
+                where("category", "==", data.category),
+                orderBy("salesCount", "desc"),
+                limit(5)
+              )
             );
+            if (!cancelled) {
+              setRelated(
+                relatedSnap.docs
+                  .map((d) => ({ id: d.id, ...d.data() } as Product))
+                  .filter((p) => p.id !== data.id)
+                  .slice(0, 4)
+              );
+            }
+          } catch (relatedError) {
+            console.error("Failed to load related products:", relatedError);
           }
         }
-      } catch {
+      } catch (loadError) {
+        console.error("Failed to load product:", loadError);
         if (!cancelled) setError("Failed to load product");
       } finally {
         if (!cancelled) setLoading(false);

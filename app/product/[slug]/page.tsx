@@ -32,6 +32,10 @@ import { cn } from "@/lib/utils";
 import ProductCard from "@/components/products/ProductCard";
 import type { Product, ProductSpecification } from "@/types";
 
+function generateOrderNumber() {
+  return "SC-" + Date.now().toString(36).toUpperCase();
+}
+
 /* ── Image Gallery ────────────────────────────────────────────────── */
 
 function ImageGallery({ images, name }: { images: string[]; name: string }) {
@@ -224,7 +228,25 @@ function MadeToOrderPanel({
   const depositAmount = Math.round((product.price * depositPct) / 100);
   const balanceAmount = product.price - depositAmount;
 
-  const hasColors = (product.colors ?? []).length > 0;
+  const configuredColors = (product.colors ?? []).filter(
+    (c) => c && typeof c.name === "string" && c.name.trim() !== ""
+  );
+
+  const specColors = useMemo<{ name: string; hex?: string }[]>(() => {
+    const spec = (product.specifications ?? []).find((s) =>
+      /colou?r/i.test(s.label)
+    );
+    if (!spec) return [];
+    return spec.value
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean)
+      .map((name) => ({ name }));
+  }, [product.specifications]);
+
+  const colorOptions: { name: string; hex?: string }[] =
+    configuredColors.length > 0 ? configuredColors : specColors;
+  const hasColors = colorOptions.length > 0;
 
   const options = useMemo(() => {
     const grouped: Record<string, string[]> = {};
@@ -246,6 +268,7 @@ function MadeToOrderPanel({
           .split(",")
           .map((v) => v.trim())
           .filter(Boolean);
+        if (vals.length === 0) continue;
         const label = spec.label.trim();
         if (!grouped[label]) grouped[label] = [];
         grouped[label].push(...vals);
@@ -261,6 +284,7 @@ function MadeToOrderPanel({
 
   const handleOrder = async () => {
     if (!currentUser || !allSelected) return;
+    const waWindow = window.open("", "_blank");
     setOrdering(true);
     try {
       const { addDoc, collection, doc: fDoc, getDoc, serverTimestamp } = await import("firebase/firestore");
@@ -268,9 +292,11 @@ function MadeToOrderPanel({
       const db = getDb();
 
       const settingsSnap = await getDoc(fDoc(db, "settings", "site"));
-      const whatsapp = settingsSnap.exists() ? (settingsSnap.data()?.whatsapp || "") : "";
+      const whatsapp = String(
+        settingsSnap.exists() ? settingsSnap.data()?.whatsapp ?? "" : ""
+      ).replace(/[^0-9]/g, "");
 
-      const orderNumber = "SC-" + Date.now().toString(36).toUpperCase();
+      const orderNumber = generateOrderNumber();
 
       await addDoc(collection(db, "surCommandeOrders"), {
         orderNumber,
@@ -317,9 +343,17 @@ function MadeToOrderPanel({
       ].filter(Boolean).join("\n");
 
       if (whatsapp) {
-        window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(messageLines)}`, "_blank");
+        const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(messageLines)}`;
+        if (waWindow) {
+          waWindow.location.href = url;
+        } else {
+          window.open(url, "_blank");
+        }
+      } else if (waWindow) {
+        waWindow.close();
       }
     } catch (e) {
+      if (waWindow) waWindow.close();
       console.error("Sur commande order failed:", e);
     } finally {
       setOrdering(false);
@@ -345,17 +379,17 @@ function MadeToOrderPanel({
         </span>
       </div>
 
-      {hasColors && (
-        <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            {t("product.color")}
-          </label>
+      <div>
+        <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          {t("product.color")}
+        </label>
+        {hasColors ? (
           <div className="flex flex-wrap gap-3">
-            {product.colors.map((c) => {
+            {colorOptions.map((c) => {
               const active = selectedOptions["Color"] === c.name;
               return (
                 <button
-                  key={c.name + c.hex}
+                  key={c.name + (c.hex ?? "")}
                   type="button"
                   onClick={() => onOptionChange("Color", c.name)}
                   className={cn(
@@ -367,15 +401,40 @@ function MadeToOrderPanel({
                 >
                   <span
                     className="h-9 w-9 rounded-full border border-foreground/10"
-                    style={{ backgroundColor: c.hex }}
+                    style={c.hex ? { backgroundColor: c.hex } : undefined}
                   />
                   <span className="text-xs font-medium">{c.name}</span>
                 </button>
               );
             })}
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="flex items-center gap-3">
+            <input
+              type="color"
+              value={
+                selectedOptions["Color"]?.startsWith("#")
+                  ? selectedOptions["Color"]
+                  : "#000000"
+              }
+              onChange={(e) => onOptionChange("Color", e.target.value)}
+              aria-label={t("product.color")}
+              className="h-11 w-14 shrink-0 cursor-pointer rounded-md border border-border bg-background p-1"
+            />
+            <input
+              type="text"
+              value={
+                selectedOptions["Color"]?.startsWith("#")
+                  ? ""
+                  : selectedOptions["Color"] ?? ""
+              }
+              onChange={(e) => onOptionChange("Color", e.target.value)}
+              placeholder={t("product.color")}
+              className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:border-dusty-rose focus:outline-none focus:ring-1 focus:ring-dusty-rose"
+            />
+          </div>
+        )}
+      </div>
 
       {optionKeys.length > 0 && (
         <div className="space-y-3">
